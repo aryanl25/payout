@@ -1,0 +1,28 @@
+[project]
+name = "playto-payout-engine-backend"
+version = "0.1.0"
+description = "Django + DRF + PostgreSQL + Celery backend for the Playto Payout Engine."
+requires-python = ">=3.12"
+dependencies = [
+    "Django>=5.1,<5.2",
+    "djangorestframework>=3.15,<3.16",
+    "psycopg[binary]>=3.2,<3.3",
+    "celery>=5.4,<5.5",
+    "redis>=5.0,<6.0",
+    "gunicorn>=23.0,<24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<8.4",
+    "pytest-django>=4.9,<4.10",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+pythonpath = ["."]
+testpaths = ["apps/payouts/tests"]
+
+[tool.setuptools.packages.find]
+include = ["apps*", "config*"]
+exclude = ["tmp*", "venv*"]

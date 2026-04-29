@@ -1,0 +1,112 @@
+databases:
+  - name: playto-postgres
+    plan: basic-256mb
+    databaseName: playto_payout
+    user: playto
+
+services:
+  - type: redis
+    name: playto-redis
+    plan: starter
+    ipAllowList: []
+
+  - type: web
+    name: playto-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -e .
+    startCommand: python manage.py migrate && python manage.py seed_demo && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: playto-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: DJANGO_ALLOWED_HOSTS
+        value: playto-backend.onrender.com
+
+  - type: worker
+    name: playto-worker
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -e .
+    startCommand: celery -A config worker --loglevel=info
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: playto-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+
+  - type: worker
+    name: playto-beat
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -e .
+    startCommand: celery -A config beat --loglevel=info
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: playto-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: redis
+          name: playto-redis
+          property: connectionString
+
+  - type: web
+    name: playto-frontend
+    runtime: node
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run preview -- --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://playto-backend.onrender.com
+      - key: VITE_MERCHANT_ID
+        value: demo-merchant

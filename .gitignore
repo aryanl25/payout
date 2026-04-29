@@ -1,0 +1,41 @@
+# Python
+venv/
+.venv/
+__pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+*.pyc
+tmp/
+.tmp/
+*.sqlite3
+db.sqlite3
+
+# Node
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Env and secrets
+.env
+.env.local
+.env.*.local
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Docker/runtime
+pgdata/
+redisdata/
+
+# Generated knowledge graph
+graphify-out/

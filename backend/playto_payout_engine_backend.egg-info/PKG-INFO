@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: playto-payout-engine-backend
+Version: 0.1.0
+Summary: Django + DRF + PostgreSQL + Celery backend for the Playto Payout Engine.
+Requires-Python: >=3.12
+Requires-Dist: Django<5.2,>=5.1
+Requires-Dist: djangorestframework<3.16,>=3.15
+Requires-Dist: psycopg[binary]<3.3,>=3.2
+Requires-Dist: celery<5.5,>=5.4
+Requires-Dist: redis<6.0,>=5.0
+Requires-Dist: gunicorn<24.0,>=23.0
+Provides-Extra: dev
+Requires-Dist: pytest<8.4,>=8.3; extra == "dev"
+Requires-Dist: pytest-django<4.10,>=4.9; extra == "dev"
